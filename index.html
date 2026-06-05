@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JaPi App - Hábitos & Bienestar</title>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4A90E2;
+            --primary-dark: #2D73C8;
+            --primary-light: #6ca9f0;
+            --background: #ffffff;
+            --card: #f8fbff;
+            --text: #111827;
+            --muted: #7b8794;
+            --border: #edf2f7;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            background: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* TELÉFONO */
+        .phone {
+            width: 390px;
+            height: 844px;
+            background: white;
+            border-radius: 42px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* PANTALLAS */
+        .screen {
+            position: absolute;
+            inset: 0;
+            padding: 28px 22px 80px;
+            overflow-y: auto;
+            display: none;
+            background: white;
+            scrollbar-width: thin;
+        }
+
+        .screen::-webkit-scrollbar { width: 4px; }
+        .screen::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .screen::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        .screen.active { display: block; animation: fadeIn 0.4s ease-in-out forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SPLASH SCREEN */
+        .splash-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4A90E2 0%, #00f2fe 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            border-radius: 42px;
+            transition: opacity 0.5s ease;
+        }
+        .splash-content { text-align: center; animation: pulse 1s ease-in-out; }
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .splash-logo img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        .splash-text { font-size: 42px; font-weight: 800; color: white; letter-spacing: 2px; text-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .splash-sub { color: rgba(255,255,255,0.9); font-size: 14px; margin-top: 10px; }
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* WELCOME OVERLAY */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 2s ease-in-out forwards;
+            pointer-events: none;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 40px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+        }
+        .welcome-card i { font-size: 50px; color: var(--primary); margin-bottom: 15px; }
+        .welcome-card h2 { font-size: 24px; margin-bottom: 10px; }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        /* HEADER */
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-box { display: flex; align-items: center; gap: 14px; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .user-box h6 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+        .settings-btn { width: 42px; height: 42px; border: none; background: #f4f7fb; border-radius: 14px; cursor: pointer; color: var(--text); font-size: 1.2rem; transition: all 0.3s; }
+        .settings-btn:hover { transform: rotate(15deg); background: #e7eef7; }
+
+        /* HERO */
+        .hero h1 { font-size: 2.3rem; font-weight: 700; line-height: 1.1; margin-bottom: 10px; }
+        .hero p { color: var(--muted); margin-bottom: 34px; }
+
+        /* SECCIÓN TÍTULOS */
+        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .section-title h3 { font-size: 1.35rem; font-weight: 600; margin: 0; }
+        .new-btn { border: none; background: none; color: var(--primary); font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .new-btn:hover { transform: scale(1.05); }
+
+        /* HABIT CARD */
+        .habit-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+        }
+        .habit-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .habit-left { display: flex; align-items: center; gap: 14px; flex: 1; }
+        .habit-icon { width: 58px; height: 58px; border-radius: 18px; display: flex; justify-content: center; align-items: center; font-size: 30px; }
+        .water { background: #e6f3ff; }
+        .meditation { background: #f4e8ff; }
+        .custom-habit-icon { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
+        .habit-info h4 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+        .habit-info span { color: var(--muted); font-size: 0.85rem; }
+        .habit-actions { display: flex; align-items: center; gap: 12px; }
+        .counter { display: flex; align-items: center; gap: 14px; background: #f1f5f9; padding: 8px 14px; border-radius: 18px; }
+        .counter button { width: 32px; height: 32px; border: none; border-radius: 50%; background: white; color: var(--primary); font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .counter button:hover { background: var(--primary); color: white; }
+        .counter span { font-size: 1.1rem; font-weight: 600; min-width: 20px; text-align: center; }
+        .delete-habit-btn { width: 36px; height: 36px; border: none; background: #fee2e2; border-radius: 12px; color: var(--danger); cursor: pointer; transition: all 0.2s; }
+        .delete-habit-btn:hover { background: var(--danger); color: white; }
+
+        /* BOTONES */
+        .cta-btn {
+            width: 100%;
+            border: none;
+            background: var(--gradient);
+            color: white;
+            padding: 18px;
+            border-radius: 999px;
+            font-weight: 600;
+            margin: 20px 0 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .cta-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0, 242, 254, 0.35); }
+        .btn-primary { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: all 0.3s; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary-delete { width: 100%; padding: 12px; background: #6c757d; color: white; border: none; border-radius: 12px; cursor: pointer; margin-top: 10px; transition: all 0.3s; }
+        .btn-primary-delete:hover { background: #5a6268; }
+        .save-btn { width: 100%; border: none; padding: 16px; border-radius: 18px; background: var(--primary); color: white; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .save-btn:hover { background: var(--primary-dark); }
+        .save-btn-small { border: none; padding: 10px 20px; border-radius: 30px; background: var(--primary); color: white; font-weight: 500; cursor: pointer; margin-top: 8px; transition: all 0.3s; }
+        .save-btn-small:hover { background: var(--primary-dark); }
+
+        /* STREAK CARD */
+        .streak-card {
+            background: var(--gradient);
+            border-radius: 30px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .days-circle { width: 112px; height: 112px; border-radius: 50%; border: 8px solid white; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(255,255,255,0.12); }
+        .days-circle span { font-size: 2rem; font-weight: 700; }
+        .streak-info h3 { font-size: 1.8rem; font-weight: 700; }
+
+        /* FORMULARIOS */
+        .page-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 10px; }
+        .subtitle { color: var(--muted); margin-bottom: 30px; }
+        .form-card { background: var(--card); border-radius: 28px; padding: 22px; border: 1px solid var(--border); }
+        .form-label { font-weight: 500; margin-bottom: 10px; display: block; }
+        .form-control, .form-select { border: 1px solid var(--border); background: white; border-radius: 16px; padding: 14px; margin-bottom: 18px; width: 100%; font-family: 'Poppins', sans-serif; }
+        .form-control:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1); }
+
+        /* PROGRESO */
+        .progress-card {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        .progress-card h4 { font-weight: 600; margin-bottom: 12px; font-size: 1rem; }
+        .progress { height: 8px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin: 12px 0; }
+        .progress-bar { transition: width 0.5s ease; border-radius: 999px; height: 100%; }
+
+        /* GRÁFICA MEJORADA */
+        .chart-container {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .chart-container h4 {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-container h4 i { color: var(--primary); }
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .chart-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chart-bar-label {
+            width: 70px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chart-bar-track {
+            flex: 1;
+            height: 32px;
+            background: #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .chart-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+        .chart-bar-percent {
+            min-width: 35px;
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-align: right;
+        }
+
+        /* MENSAJE MOTIVACIONAL */
+        .motivational-message {
+            background: var(--gradient);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 15px;
+        }
+        .motivational-message i { font-size: 28px; margin-bottom: 10px; display: block; }
+        .motivational-message p { font-size: 0.9rem; font-weight: 500; }
+
+        /* COMUNIDAD */
+        .community-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 18px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .community-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .community-top img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+        .post-menu {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 50%;
+        }
+        .post-menu:hover { background: #eef2f6; }
+        .post-menu-dropdown {
+            position: absolute;
+            top: 45px;
+            right: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .post-menu-dropdown button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            color: var(--danger);
+            font-family: 'Poppins', sans-serif;
+        }
+        .post-menu-dropdown button:hover { background: #fee2e2; }
+        .post-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 6px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+        }
+        .post-input input { flex: 1; border: none; border-radius: 40px; padding: 12px 18px; outline: none; font-family: 'Poppins', sans-serif; }
+        .post-input button { background: var(--primary); border: none; padding: 0 24px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .post-input button:hover { background: var(--primary-dark); }
+
+        /* PERFIL */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            margin-bottom: 12px;
+        }
+        .change-photo-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .change-photo-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        .avatar-url-input {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .avatar-url-input input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-family: 'Poppins', sans-serif;
+        }
+        .avatar-url-input button {
+            background: var(--primary);
+            border: none;
+            padding: 0 16px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .settings-category {
+            margin-bottom: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            background: var(--card);
+            cursor: pointer;
+        }
+        .category-header i:first-child { font-size: 1.3rem; color: var(--primary); width: 28px; }
+        .category-header h3 { font-size: 1.1rem; font-weight: 600; margin: 0; flex: 1; }
+        .category-arrow { transition: transform 0.3s ease; color: var(--muted); }
+        .category-content { display: none; padding: 20px; background: white; border-top: 1px solid var(--border); }
+
+        .toggle-setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .toggle-switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider { background-color: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+        /* CHATBOT */
+        .chatbot-container {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .chatbot-messages {
+            height: 250px;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-message { display: flex; }
+        .chat-message.user { justify-content: flex-end; }
+        .chat-message.bot { justify-content: flex-start; }
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 0.8rem;
+        }
+        .chat-message.user .message-bubble { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+        .chat-message.bot .message-bubble { background: #f1f5f9; color: var(--text); border-bottom-left-radius: 4px; }
+        .chatbot-input {
+            display: flex;
+            border-top: 1px solid var(--border);
+            padding: 10px;
+            gap: 10px;
+        }
+        .chatbot-input input {
+            flex: 1;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 25px;
+            background: #f1f5f9;
+            font-family: 'Poppins', sans-serif;
+        }
+        .chatbot-input button {
+            background: var(--primary);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+        }
+        .faq-item {
+            font-size: 0.8rem;
+            color: var(--primary);
+            cursor: pointer;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .faq-item:hover { background: #e9ecef; transform: translateX(5px); }
+        .logout-btn-full {
+            width: 100%;
+            padding: 14px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0 10px;
+        }
+        .delete-account-btn-small {
+            width: 100%;
+            padding: 12px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* LOGIN */
+        .login-container { position: relative; z-index: 2; padding-top: 60px; }
+        .logo-container { text-align: center; margin-bottom: 40px; }
+        .logo-img { width: 80px; margin: 0 auto; display: block; }
+        .logo-text { font-size: 48px; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .input-group { width: 100%; margin-bottom: 15px; }
+        .input-group input { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; font-family: 'Poppins', sans-serif; }
+        .input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1); }
+        .links-container { margin-top: 25px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+        .link-text { color: var(--muted); font-size: 13px; cursor: pointer; }
+        .link-bold { font-weight: 600; }
+
+        /* ONBOARDING */
+        .onboarding-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 10001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 42px;
+        }
+        .onboarding-card {
+            width: 100%;
+            max-width: 320px;
+            background: white;
+            border-radius: 40px;
+            padding: 30px 25px;
+            text-align: center;
+        }
+        .onboarding-card h2 { font-size: 32px; margin-bottom: 20px; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .onboarding-card h3 { font-size: 18px; margin-bottom: 25px; color: var(--text); }
+        .mood-buttons, .improve-buttons, .trigger-buttons, .goal-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .mood-btn, .improve-btn, .trigger-btn, .goal-btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .mood-btn:hover, .improve-btn:hover, .trigger-btn:hover, .goal-btn:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+        .other-input { margin-top: 15px; display: none; }
+        .other-input input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            font-family: 'Poppins', sans-serif;
+        }
+        .skip-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+        }
+        .onboarding-next {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 12px 0 20px;
+            z-index: 100;
+            border-radius: 0 0 42px 42px;
+        }
+        .bottom-nav.visible { display: grid; }
+        .nav-item {
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #9aa4b2;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+        .nav-item i { font-size: 1.2rem; }
+        .nav-item.active { color: var(--primary); }
+
+        /* OTRAS */
+        .screen { padding-bottom: 85px; }
+        .background-decorations { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; z-index: 1; pointer-events: none; }
+        .exit-container { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+        .otro { width: 100%; padding-top: 60px; }
+
+        /* TOAST */
+        #dynamicToast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            z-index: 9999;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* UTILIDADES */
+        .text-muted { color: var(--muted) !important; }
+        .mb-0 { margin-bottom: 0 !important; }
+        .mt-2 { margin-top: 0.5rem !important; }
+        .mt-3 { margin-top: 1rem !important; }
+        hr { margin: 20px 0; border: none; height: 1px; background: var(--border); }
+
+        /* RESPONSIVE */
+        @media (max-width: 420px) {
+            body { padding: 0; background: white; }
+            .phone { width: 100%; height: 100vh; border-radius: 0; }
+            .screen { padding: 20px 18px 85px; }
+            .hero h1 { font-size: 1.8rem; }
+            .streak-card { flex-direction: column; text-align: center; }
+            .days-circle { width: 90px; height: 90px; }
+            .days-circle span { font-size: 1.5rem; }
+            .streak-info h3 { font-size: 1.4rem; }
+            .post-input { padding: 6px; }
+            .post-input button { padding: 0 18px; }
+            .bottom-nav { border-radius: 0; }
+            #dynamicToast { white-space: normal; max-width: 80%; text-align: center; font-size: 0.7rem; bottom: 90px; }
+            .onboarding-card { margin: 20px; padding: 25px 20px; }
+            .mood-btn, .improve-btn, .trigger-btn, .goal-btn { padding: 8px 16px; font-size: 0.8rem; }
+            .chart-bar-label { width: 60px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+    <!-- SPLASH SCREEN -->
+    <div id="splashScreen" class="splash-overlay">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="images/Logo.png" alt="JaPi">
+            </div>
+            <div class="splash-text">JaPi</div>
+            <div class="splash-sub">Hábitos & Bienestar</div>
+        </div>
+    </div>
+
+    <!-- LOGIN -->
+    <section id="login" class="screen active">
+        <div class="login-container">
+            <div class="logo-container">
+                <img src="images/Logo.png" class="logo-img" alt="JaPi">
+            </div>
+            <div>
+                <h2>Inicia Sesión</h2>
+                <div class="input-group"><input type="email" id="loginEmail" placeholder="Correo" required></div>
+                <div class="input-group"><input type="password" id="loginPass" placeholder="Contraseña" required></div>
+                <button class="btn-primary" onclick="handleLogin()">Continuar</button>
+                <div class="links-container">
+                    <span class="link-text" onclick="showScreen('olvida-contraseña')">¿Olvidaste tu contraseña?</span>
+                    <span class="link-text link-bold" onclick="showScreen('register-screen')">¿No tienes una cuenta? Regístrate aquí</span>
+                    <span class="link-text" onclick="guestLogin()">Continuar sin cuenta</span>
+                </div>
+            </div>
+        </div>
+        <svg class="background-decorations" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#a3e3d4" fill-opacity="0.5" d="M0,192L60,202.7C120,213,240,235,360,218.7C480,203,600,149,720,144C840,139,960,181,1080,197.3C1200,213,1320,203,1380,197.3L1440,192L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+        </svg>
+    </section>
+
+    <!-- REGISTRO -->
+    <section id="register-screen" class="screen">
+        <div style="width:100%; padding-top:60px;">
+            <h2>Crear Cuenta</h2>
+            <div class="input-group"><input type="email" id="regEmail" placeholder="Correo" required></div>
+            <div class="input-group"><input type="text" id="regName" placeholder="Nombre" required></div>
+            <div class="input-group"><input type="password" id="regPass" placeholder="Contraseña" required></div>
+            <div class="input-group"><input type="password" id="regConfirm" placeholder="Confirmar contraseña" required></div>
+            <button class="btn-primary" onclick="handleRegister()">Continuar</button>
+            <div class="links-container">
+                <span class="link-text link-bold" onclick="showScreen('login')">Inicia sesión desde aquí</span>
+                <span class="link-text" onclick="guestLogin()">Continuar sin cuenta</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOME -->
+    <section id="home" class="screen">
+        <header class="top-header">
+            <div class="user-box"><img src="https://i.pravatar.cc/100" class="avatar" id="homeAvatar"><h6 id="welcomeName">¡Hola, JaPi!</h6></div>
+            <button class="settings-btn" onclick="showScreen('profile')"><i class="fa-solid fa-gear"></i></button>
+        </header>
+        <section class="hero"><h1>Vamos por un día más.</h1><p>Armonía y equilibrio para tu bienestar.</p></section>
+        <div class="section-title"><h3>Hábitos de Hoy</h3><button class="new-btn" onclick="showScreen('register')">+ Nuevo</button></div>
+        <div id="habitsListContainer"></div>
+        <button class="cta-btn" onclick="showScreen('register')"><i class="fa-solid fa-plus"></i> Registrar nueva actividad</button>
+        <section class="streak-card"><div class="days-circle"><span id="streakDays">15</span><small>DÍAS</small></div><div class="streak-info"><h3>Invictos</h3><p id="streakMessage">¡Estás en racha, JaPi!</p></div></section>
+    </section>
+
+    <!-- NUEVO HÁBITO -->
+    <section id="register" class="screen">
+        <h1 class="page-title">Nueva Actividad</h1>
+        <p class="subtitle">Registra un nuevo hábito saludable.</p>
+        <div class="form-card">
+            <label class="form-label">Nombre del hábito</label>
+            <input type="text" id="newHabitName" class="form-control" placeholder="Ej: Leer 20 min">
+            <label class="form-label">Categoría</label>
+            <select id="newHabitCategory" class="form-select"><option>Bienestar</option><option>Salud</option><option>Ejercicio</option></select>
+            <label class="form-label">Meta diaria</label>
+            <input type="number" id="newHabitGoal" class="form-control" placeholder="Ej: 5" value="1">
+            <button class="save-btn" onclick="addCustomHabit()">Guardar Actividad</button>
+        </div>
+        <button class="btn-primary-delete" onclick="showScreen('home')" style="margin-top:15px;">◀ volver</button>
+    </section>
+
+    <!-- PROGRESO -->
+    <section id="progress" class="screen">
+        <h1 class="page-title">Tu Progreso</h1>
+        <p class="subtitle">Sigue creciendo cada día.</p>
+        <div id="progressDynamic"></div>
+        <div class="chart-container">
+            <h4><i class="fa-solid fa-chart-simple"></i> Progreso por hábito</h4>
+            <div id="chartBarsContainer" class="chart-bars"></div>
+        </div>
+        <div id="motivationalMessage" class="motivational-message">
+            <i class="fa-solid fa-star"></i>
+            <p>✨ ¡Sigue así! Cada pequeño paso cuenta ✨</p>
+        </div>
+        <button class="btn-primary-delete" onclick="showScreen('home')">◀ volver</button>
+    </section>
+
+    <!-- COMUNIDAD -->
+    <section id="community" class="screen">
+        <h1 class="page-title">Comunidad</h1>
+        <p class="subtitle">Comparte tus logros.</p>
+        <div class="post-input">
+    <input type="text" id="newPostText" placeholder="Escribe tu logro..." autocomplete="off">
+    <button onclick="publishCommunityPost()"><i class="fa-solid fa-paper-plane"></i></button>
+</div>
+        <div id="communityPostsContainer"></div>
+        <button class="btn-primary-delete" onclick="showScreen('home')">◀ volver</button>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="profile" class="screen">
+        <h1 class="page-title">Configuración</h1>
+        <p class="subtitle">Administra tu cuenta y preferencias</p>
+
+        <div class="settings-category">
+            <div class="category-header" onclick="toggleCategory('accountSection')"><i class="fa-solid fa-user-circle"></i><h3>Cuenta</h3><i class="fa-solid fa-chevron-down category-arrow" id="accountArrow"></i></div>
+            <div class="category-content" id="accountSection">
+                <div class="profile-header">
+                    <img src="https://i.pravatar.cc/200" id="profileAvatar" class="profile-avatar">
+                    <button class="change-photo-btn" onclick="document.getElementById('avatarUrlInput').focus()"><i class="fa-solid fa-camera"></i> Cambiar foto</button>
+                    <div class="avatar-url-input" style="margin-top:15px;">
+    <input type="text" id="avatarUrlInput" placeholder="URL de la foto">
+    <button onclick="updateAvatar()"><i class="fa-solid fa-check"></i></button>
+</div>
+                </div>
+
+                <label class="form-label">Nombre de usuario</label>
+                <input type="text" id="profileDisplayName" class="form-control" placeholder="Tu nombre" style="margin-bottom:10px;">
+                <button class="save-btn-small" onclick="updateProfileName()">Actualizar nombre</button>
+
+                <label class="form-label mt-3">Correo electrónico</label>
+                <input type="email" id="editEmail" class="form-control" placeholder="Nuevo correo" style="margin-bottom:10px;">
+                <button class="save-btn-small" onclick="updateProfileEmail()">Actualizar correo</button>
+
+                <label class="form-label mt-3">Contraseña</label>
+                <input type="password" id="editPassword" class="form-control" placeholder="Nueva contraseña" style="margin-bottom:10px;">
+                <button class="save-btn-small" onclick="updateProfilePassword()">Actualizar contraseña</button>
+
+                <hr>
+                <button class="delete-account-btn-small" onclick="confirmDeleteAccount()"><i class="fa-solid fa-trash"></i> Eliminar cuenta</button>
+            </div>
+        </div>
+
+        <div class="settings-category">
+            <div class="category-header" onclick="toggleCategory('notificationsSection')"><i class="fa-solid fa-bell"></i><h3>Notificaciones</h3><i class="fa-solid fa-chevron-down category-arrow" id="notificationsArrow"></i></div>
+            <div class="category-content" id="notificationsSection">
+                <div class="form-card">
+                    <div class="toggle-setting"><span>Recordatorio de hábitos diarios</span><label class="toggle-switch"><input type="checkbox" id="notifyHabits" checked><span class="toggle-slider"></span></label></div>
+                    <div class="toggle-setting"><span>Racha y logros</span><label class="toggle-switch"><input type="checkbox" id="notifyStreak" checked><span class="toggle-slider"></span></label></div>
+                    <div class="toggle-setting"><span>Actividad en comunidad</span><label class="toggle-switch"><input type="checkbox" id="notifyCommunity"><span class="toggle-slider"></span></label></div>
+                    <div class="toggle-setting"><span>Promociones y consejos</span><label class="toggle-switch"><input type="checkbox" id="notifyPromos"><span class="toggle-slider"></span></label></div>
+                    <button class="save-btn-small" onclick="saveNotificationSettings()">Guardar preferencias</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-category">
+            <div class="category-header" onclick="toggleCategory('helpSection')"><i class="fa-solid fa-headset"></i><h3>Ayuda y Soporte</h3><i class="fa-solid fa-chevron-down category-arrow" id="helpArrow"></i></div>
+            <div class="category-content" id="helpSection">
+                <div class="form-card">
+                    <div class="chatbot-container">
+                        <div class="chatbot-messages" id="chatbotMessages">
+                            <div class="chat-message bot"><div class="message-bubble">¡Hola! Soy el asistente de JaPi. ¿En qué puedo ayudarte?</div></div>
+                        </div>
+                        <div class="chatbot-input">
+                            <input type="text" id="chatbotInput" placeholder="Escribe tu mensaje..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                            <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                    <div class="faq-links">
+                        <p class="faq-item" onclick="askFAQ('¿Cómo agrego un hábito?')">❓ ¿Cómo agrego un hábito?</p>
+                        <p class="faq-item" onclick="askFAQ('¿Cómo funciona la racha?')">❓ ¿Cómo funciona la racha?</p>
+                        <p class="faq-item" onclick="askFAQ('¿Puedo editar mi perfil?')">❓ ¿Puedo editar mi perfil?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="logout-btn-full" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Cerrar sesión</button>
+        <button class="btn-primary-delete" onclick="showScreen('home')">◀ volver</button>
+    </section>
+
+    <!-- RECUPERAR CONTRASEÑA -->
+    <section id="olvida-contraseña" class="screen">
+        <div style="height:100%; display:flex; flex-direction:column; justify-content:center; gap:20px;">
+            <h2>Escribe tu correo y te enviaremos la restitución</h2>
+            <input type="email" id="recoveryEmail" placeholder="Correo" style="padding:14px; border-radius:14px; border:1px solid var(--border);">
+            <button class="btn-primary" onclick="sendRecovery()">Enviar</button>
+        </div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" onclick="showScreen('home', this)"><i class="fa-solid fa-calendar-days"></i><span>Hoy</span></button>
+        <button class="nav-item" onclick="showScreen('progress', this)"><i class="fa-solid fa-chart-line"></i><span>Progreso</span></button>
+        <button class="nav-item" onclick="showScreen('community', this)"><i class="fa-solid fa-users"></i><span>Comunidad</span></button>
+        <button class="nav-item" onclick="showScreen('profile', this)"><i class="fa-solid fa-user"></i><span>Perfil</span></button>
+    </nav>
+</div>
+
+<script>
+// ==================== MODELO DE DATOS ====================
+let currentUser = null;
+let guestMode = false;
+let globalCommunityPosts = [];
+let onboardingData = {};
+
+const defaultHabits = [
+    { id: "water", name: "Beber Agua", icon: "💧", iconClass: "water", meta: "8 vasos", unit: "vasos", value: 5, goalNum: 8, category: "Salud" },
+    { id: "meditation", name: "Meditación", icon: "🧘", iconClass: "meditation", meta: "15 min", unit: "min", value: 1, goalNum: 15, category: "Bienestar" }
+];
+const DEFAULT_AVATAR = "https://i.pravatar.cc/200";
+
+function saveUserData() {
+    if (currentUser && !guestMode) {
+        localStorage.setItem(`japi_user_${currentUser.email}`, JSON.stringify(currentUser));
+        localStorage.setItem("japi_current_session", JSON.stringify({ email: currentUser.email, guest: false }));
+    } else if (guestMode && currentUser) {
+        localStorage.setItem("japi_guest_data", JSON.stringify({
+            habits: currentUser.habits || [], streak: currentUser.streak || 15, name: currentUser.name,
+            avatar: currentUser.avatar || DEFAULT_AVATAR, notificationSettings: currentUser.notificationSettings || {},
+            onboardingCompleted: currentUser.onboardingCompleted || false
+        }));
+        localStorage.setItem("japi_current_session", JSON.stringify({ guest: true }));
+    }
+    localStorage.setItem("japi_community_posts", JSON.stringify(globalCommunityPosts));
+}
+
+function loadUserData(email) {
+    const raw = localStorage.getItem(`japi_user_${email}`);
+    if (raw) {
+        currentUser = JSON.parse(raw);
+        if (!currentUser.habits || currentUser.habits.length === 0) currentUser.habits = JSON.parse(JSON.stringify(defaultHabits));
+        if (!currentUser.streak) currentUser.streak = 15;
+        if (!currentUser.name) currentUser.name = email.split('@')[0];
+        if (!currentUser.avatar) currentUser.avatar = DEFAULT_AVATAR;
+        if (!currentUser.notificationSettings) currentUser.notificationSettings = { habits: true, streak: true, community: false, promos: false };
+        if (currentUser.onboardingCompleted === undefined) currentUser.onboardingCompleted = false;
+    } else {
+        currentUser = {
+            email: email, name: email.split('@')[0] || "Usuario", password: "123456", streak: 15,
+            habits: JSON.parse(JSON.stringify(defaultHabits)), avatar: DEFAULT_AVATAR,
+            notificationSettings: { habits: true, streak: true, community: false, promos: false }, onboardingCompleted: false
+        };
+    }
+    guestMode = false;
+    saveUserData();
+}
+
+function loadGuest() {
+    const guestData = localStorage.getItem("japi_guest_data");
+    if (guestData) {
+        const data = JSON.parse(guestData);
+        currentUser = {
+            name: data.name || "Invitado", email: "guest@japi.app",
+            habits: data.habits || JSON.parse(JSON.stringify(defaultHabits)), streak: data.streak || 15,
+            avatar: data.avatar || DEFAULT_AVATAR,
+            notificationSettings: data.notificationSettings || { habits: true, streak: true, community: false, promos: false },
+            onboardingCompleted: data.onboardingCompleted || false
+        };
+    } else {
+        currentUser = {
+            name: "Invitado", email: "guest@japi.app", habits: JSON.parse(JSON.stringify(defaultHabits)),
+            streak: 15, avatar: DEFAULT_AVATAR,
+            notificationSettings: { habits: true, streak: true, community: false, promos: false }, onboardingCompleted: false
+        };
+    }
+    guestMode = true;
+    saveUserData();
+}
+
+function loadCommunityPosts() {
+    const stored = localStorage.getItem("japi_community_posts");
+    if (stored) globalCommunityPosts = JSON.parse(stored);
+    else globalCommunityPosts = [
+        { id: Date.now() + 1, author: "Laura", avatar: "https://i.pravatar.cc/101", text: "Hoy completé 10 mil pasos 🚶", time: "Hace 2 horas" },
+        { id: Date.now() + 2, author: "Carlos", avatar: "https://i.pravatar.cc/102", text: "7 días seguidos meditando 🧘", time: "Hace 5 horas" }
+    ];
+}
+
+// ==================== SPLASH ====================
+function hideSplash() {
+    const splash = document.getElementById("splashScreen");
+    if (splash) {
+        setTimeout(() => {
+            splash.style.opacity = "0";
+            setTimeout(() => { splash.style.display = "none"; }, 500);
+        }, 1000);
+    }
+}
+
+function showWelcomeOverlay() {
+    const overlay = document.createElement("div");
+    overlay.className = "welcome-overlay";
+    overlay.innerHTML = `<div class="welcome-card"><i class="fa-solid fa-hand-peace"></i><h2>¡Bienvenido!</h2><p>${currentUser?.name || "JaPi"}, estamos felices de verte.</p></div>`;
+    document.body.appendChild(overlay);
+    setTimeout(() => { if(overlay) overlay.remove(); }, 2000);
+}
+
+function showBottomNav() {
+    const bottomNav = document.getElementById("bottomNav");
+    if (bottomNav) bottomNav.classList.add("visible");
+}
+
+function hideBottomNav() {
+    const bottomNav = document.getElementById("bottomNav");
+    if (bottomNav) bottomNav.classList.remove("visible");
+}
+
+// ==================== ONBOARDING ====================
+function showOnboarding() {
+    onboardingData = {};
+    const overlay = document.createElement("div");
+    overlay.className = "onboarding-overlay";
+    overlay.id = "onboardingOverlay";
+    document.querySelector(".phone").appendChild(overlay);
+    showOnboardingStep1(overlay);
+}
+
+function showOnboardingStep1(container) {
+    container.innerHTML = `<div class="onboarding-card"><h2>JaPi</h2><h3>Conozcamos un poco sobre ti</h3><p>¿Cómo te has sentido últimamente?</p><div class="mood-buttons"><button class="mood-btn" data-mood="mal">😔 Mal</button><button class="mood-btn" data-mood="regular">😐 Regular</button><button class="mood-btn" data-mood="bien">🙂 Bien</button><button class="mood-btn" data-mood="muybien">😄 Muy bien</button></div><button class="skip-btn" onclick="skipOnboarding()">Omitir por ahora</button></div>`;
+    container.querySelectorAll(".mood-btn").forEach(btn => {
+        btn.onclick = () => { onboardingData.mood = btn.getAttribute("data-mood"); showOnboardingStep2(container); };
+    });
+}
+function showOnboardingStep2(container) {
+    container.innerHTML = `<div class="onboarding-card"><h2>JaPi</h2><h3>¿Qué te gustaría mejorar en este momento?</h3><div class="improve-buttons"><button class="improve-btn" data-improve="celular">📱 Uso del celular</button><button class="improve-btn" data-improve="tabaco">🚭 Consumo de tabaco</button><button class="improve-btn" data-improve="comida">🍎 Comida</button><button class="improve-btn" data-improve="productividad">💼 Productividad</button><button class="improve-btn" data-improve="otro">✨ Otro</button></div><div class="other-input" id="otherImproveInput"><input type="text" placeholder="Especifica..." id="otherImproveText"></div><button class="skip-btn" onclick="skipOnboarding()">Omitir por ahora</button></div>`;
+    const otherDiv = container.querySelector("#otherImproveInput");
+    otherDiv.style.display = "none";
+    container.querySelectorAll(".improve-btn").forEach(btn => {
+        btn.onclick = () => {
+            let value = btn.getAttribute("data-improve");
+            if (value === "otro") { otherDiv.style.display = "block"; document.getElementById("otherImproveText").onchange = () => { onboardingData.improve = document.getElementById("otherImproveText").value; showOnboardingStep3(container); }; }
+            else { onboardingData.improve = value; showOnboardingStep3(container); }
+        };
+    });
+}
+function showOnboardingStep3(container) {
+    container.innerHTML = `<div class="onboarding-card"><h2>JaPi</h2><h3>¿Cuándo sientes más necesidad de ese hábito?</h3><div class="trigger-buttons"><button class="trigger-btn" data-trigger="estres">😫 Cuando estoy estresado</button><button class="trigger-btn" data-trigger="aburrido">😐 Cuando estoy aburrido</button><button class="trigger-btn" data-trigger="dormir">😴 Antes de dormir</button><button class="trigger-btn" data-trigger="redes">📱 Al usar redes sociales</button><button class="trigger-btn" data-trigger="otro">✨ Otro</button></div><div class="other-input" id="otherTriggerInput"><input type="text" placeholder="Especifica..." id="otherTriggerText"></div><button class="skip-btn" onclick="skipOnboarding()">Omitir por ahora</button></div>`;
+    const otherDiv = container.querySelector("#otherTriggerInput");
+    otherDiv.style.display = "none";
+    container.querySelectorAll(".trigger-btn").forEach(btn => {
+        btn.onclick = () => {
+            let value = btn.getAttribute("data-trigger");
+            if (value === "otro") { otherDiv.style.display = "block"; document.getElementById("otherTriggerText").onchange = () => { onboardingData.trigger = document.getElementById("otherTriggerText").value; showOnboardingStep4(container); }; }
+            else { onboardingData.trigger = value; showOnboardingStep4(container); }
+        };
+    });
+}
+function showOnboardingStep4(container) {
+    container.innerHTML = `<div class="onboarding-card"><h2>JaPi</h2><h3>¿Qué te gustaría lograr con JaPi tratándose de tus hábitos?</h3><div class="goal-buttons"><button class="goal-btn" data-goal="reducir">🎯 Reducirlo poco a poco</button><button class="goal-btn" data-goal="control">📊 Tener más control</button><button class="goal-btn" data-goal="dejar">🚀 Dejarlo completamente</button><button class="goal-btn" data-goal="entender">🧠 Entender por qué lo hago</button><button class="goal-btn" data-goal="otro">✨ Otro</button></div><div class="other-input" id="otherGoalInput"><input type="text" placeholder="Especifica..." id="otherGoalText"></div><button class="onboarding-next" onclick="completeOnboarding()">Comenzar</button></div>`;
+    const otherDiv = container.querySelector("#otherGoalInput");
+    otherDiv.style.display = "none";
+    container.querySelectorAll(".goal-btn").forEach(btn => {
+        btn.onclick = () => {
+            let value = btn.getAttribute("data-goal");
+            if (value === "otro") { otherDiv.style.display = "block"; document.getElementById("otherGoalText").onchange = () => { onboardingData.goal = document.getElementById("otherGoalText").value; }; }
+            else { onboardingData.goal = value; }
+        };
+    });
+}
+window.completeOnboarding = function() {
+    if (currentUser) { currentUser.onboardingCompleted = true; currentUser.onboardingData = onboardingData; saveUserData(); }
+    document.getElementById("onboardingOverlay")?.remove();
+    showWelcomeOverlay();
+    syncUI();
+};
+window.skipOnboarding = function() {
+    if (currentUser) { currentUser.onboardingCompleted = true; saveUserData(); }
+    document.getElementById("onboardingOverlay")?.remove();
+    showWelcomeOverlay();
+    syncUI();
+};
+
+// ==================== UI ====================
+function updateAllAvatars() {
+    const url = currentUser?.avatar || DEFAULT_AVATAR;
+    if(document.getElementById("homeAvatar")) document.getElementById("homeAvatar").src = url;
+    if(document.getElementById("profileAvatar")) document.getElementById("profileAvatar").src = url;
+}
+
+function syncUI() {
+    if(!currentUser) return;
+    updateAllAvatars();
+    if(document.getElementById("welcomeName")) document.getElementById("welcomeName").innerText = `¡Hola, ${currentUser.name || "JaPi"}!`;
+    if(document.getElementById("streakDays")) document.getElementById("streakDays").innerText = currentUser.streak || 15;
+    if(document.getElementById("streakMessage")) document.getElementById("streakMessage").innerHTML = currentUser.streak >= 7 ? "🔥 ¡Racha increíble!" : "¡Estás en racha, JaPi!";
+    renderHabitsList();
+    if(document.getElementById("profileDisplayName")) document.getElementById("profileDisplayName").value = currentUser.name;
+    renderProgress();
+    renderCommunity();
+    loadNotificationSettings();
+    renderChartBars();
+    updateMotivationalMessage();
+}
+
+function loadNotificationSettings() {
+    if(!currentUser) return;
+    const s = currentUser.notificationSettings || {};
+    if(document.getElementById("notifyHabits")) document.getElementById("notifyHabits").checked = s.habits !== false;
+    if(document.getElementById("notifyStreak")) document.getElementById("notifyStreak").checked = s.streak !== false;
+    if(document.getElementById("notifyCommunity")) document.getElementById("notifyCommunity").checked = s.community === true;
+    if(document.getElementById("notifyPromos")) document.getElementById("notifyPromos").checked = s.promos === true;
+}
+
+// ==================== GRÁFICA ====================
+function renderChartBars() {
+    const container = document.getElementById("chartBarsContainer");
+    if(!container || !currentUser) return;
+    const habits = currentUser.habits || [];
+    if(habits.length === 0){
+        container.innerHTML = "<p style='text-align:center;color:var(--muted);padding:20px;'>Añade hábitos para ver tu progreso</p>";
+        return;
+    }
+    container.innerHTML = "";
+    habits.forEach(habit => {
+        let percent = Math.min(100, (habit.value / habit.goalNum) * 100);
+        const barItem = document.createElement("div");
+        barItem.className = "chart-bar-item";
+        barItem.innerHTML = `
+            <div class="chart-bar-label" title="${escapeHtml(habit.name)}">${habit.icon || ""} ${habit.name.length > 10 ? habit.name.substring(0,8)+".." : habit.name}</div>
+            <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:${percent}%">${percent >= 25 ? Math.round(percent)+"%" : ""}</div>
+            </div>
+            <div class="chart-bar-percent">${Math.round(percent)}%</div>
+        `;
+        container.appendChild(barItem);
+    });
+}
+
+function updateMotivationalMessage() {
+    const container = document.getElementById("motivationalMessage");
+    if(!container || !currentUser) return;
+    const habits = currentUser.habits || [];
+    if(habits.length === 0){ container.innerHTML = `<i class="fa-solid fa-star"></i><p>✨ ¡Añade tu primer hábito y comienza tu viaje! ✨</p>`; return; }
+    const avg = habits.reduce((s,h)=> s + Math.min(100,(h.value/h.goalNum)*100),0)/habits.length;
+    let msg = "✨ ¡Sigue así! Cada pequeño paso cuenta ✨";
+    if(avg>=80) msg = "🏆 ¡Maestro de los hábitos! Eres una inspiración.";
+    else if(avg>=60) msg = "🔥 ¡Racha imparable! No te detengas.";
+    else if(avg>=40) msg = "⭐ ¡Mitad del camino! Eres increíble.";
+    else if(avg>=20) msg = "💪 ¡Vas por buen camino! Sigue así.";
+    container.innerHTML = `<i class="fa-solid fa-star"></i><p>${msg}</p>`;
+}
+
+// ==================== HÁBITOS ====================
+function renderHabitsList() {
+    const container = document.getElementById("habitsListContainer");
+    if(!container) return;
+    if(!currentUser.habits || currentUser.habits.length === 0){ container.innerHTML = "<p style='text-align:center;padding:20px;color:var(--muted);'>Aún no hay hábitos. Crea uno nuevo ➕</p>"; return; }
+    container.innerHTML = "";
+    currentUser.habits.forEach((habit, idx)=>{
+        const div = document.createElement("div"); div.className = "habit-card";
+        div.innerHTML = `<div class="habit-left"><div class="habit-icon ${habit.iconClass||'custom-habit-icon'}">${habit.icon||"⭐"}</div><div class="habit-info"><h4>${escapeHtml(habit.name)}</h4><span>Meta: ${habit.meta}</span></div></div><div class="habit-actions"><div class="counter"><button onclick="changeHabitValue(${idx}, -1)">-</button><span id="habit_val_${idx}">${habit.value}</span><button onclick="changeHabitValue(${idx}, 1)">+</button></div><button class="delete-habit-btn" onclick="deleteHabit(${idx})"><i class="fa-solid fa-trash-can"></i></button></div>`;
+        container.appendChild(div);
+    });
+}
+window.changeHabitValue = function(idx, delta){
+    if(!currentUser?.habits[idx]) return;
+    let newVal = currentUser.habits[idx].value + delta;
+    if(newVal < 0) newVal = 0;
+    currentUser.habits[idx].value = newVal;
+    if(delta === 1 && newVal >= currentUser.habits[idx].goalNum && (newVal-delta) < currentUser.habits[idx].goalNum){
+        currentUser.streak = (currentUser.streak||15)+1;
+        showToast("🎉 ¡Has completado tu meta! +1 día de racha");
+    }
+    document.getElementById(`habit_val_${idx}`) && (document.getElementById(`habit_val_${idx}`).innerText = newVal);
+    saveUserData(); renderProgress(); renderChartBars(); updateMotivationalMessage(); syncUI();
+};
+window.deleteHabit = function(idx){
+    if(confirm(`¿Eliminar el hábito "${currentUser.habits[idx].name}"?`)){ currentUser.habits.splice(idx,1); saveUserData(); renderHabitsList(); renderProgress(); renderChartBars(); updateMotivationalMessage(); showToast("🗑 Hábito eliminado"); }
+};
+window.addCustomHabit = function(){
+    const name = document.getElementById("newHabitName").value.trim();
+    const category = document.getElementById("newHabitCategory").value;
+    let goal = parseInt(document.getElementById("newHabitGoal").value);
+    if(!name){ alert("✨ Escribe un nombre"); return; }
+    if(isNaN(goal)||goal<1) goal=1;
+    let icon="⭐", unit="";
+    if(category==="Ejercicio"){ icon="💪"; unit="veces"; }
+    else if(category==="Bienestar"){ icon="🧘"; unit="min"; }
+    else{ icon="🥗"; unit="unidades"; }
+    currentUser.habits.push({ id:"habit_"+Date.now(), name, icon, iconClass:"custom-habit-icon", meta:`${goal} ${unit}`, unit, value:0, goalNum:goal, category });
+    saveUserData();
+    document.getElementById("newHabitName").value = "";
+    document.getElementById("newHabitGoal").value = "1";
+    showToast("✅ Actividad guardada");
+    showScreen('home');
+    syncUI();
+};
+function renderProgress(){
+    const div = document.getElementById("progressDynamic");
+    if(!div || !currentUser) return;
+    if(currentUser.habits.length === 0){ div.innerHTML = "<p class='text-muted'>No hay hábitos para mostrar progreso.</p>"; return; }
+    div.innerHTML = "";
+    currentUser.habits.forEach(h=>{
+        let p = Math.min(100, (h.value/h.goalNum)*100);
+        div.innerHTML += `<div class="progress-card"><h4>${escapeHtml(h.name)} ${h.icon||""}</h4><div class="progress"><div class="progress-bar" style="width:${p}%; background:linear-gradient(90deg,#4facfe,#00f2fe);"></div></div><small>${h.value} / ${h.goalNum} ${h.meta.split(" ")[0]||"unidades"}</small></div>`;
+    });
+}
+
+// ==================== COMUNIDAD ====================
+function renderCommunity(){
+    const container = document.getElementById("communityPostsContainer");
+    if(!container) return;
+    if(globalCommunityPosts.length === 0){ container.innerHTML = "<p style='text-align:center;padding:20px;color:var(--muted);'>✨ Sé el primero en publicar algo ✨</p>"; return; }
+    container.innerHTML = "";
+    globalCommunityPosts.forEach((post, idx)=>{
+        const div = document.createElement("div"); div.className = "community-card";
+        div.innerHTML = `<div class="community-top"><img src="${post.avatar}"><div><strong>${escapeHtml(post.author)}</strong><p style="font-size:12px;color:var(--muted);margin:0;">${escapeHtml(post.time)}</p></div></div><p>${escapeHtml(post.text)}</p><button class="post-menu" onclick="togglePostMenu(event, ${idx})"><i class="fa-solid fa-ellipsis-vertical"></i></button><div class="post-menu-dropdown" id="postMenu_${idx}"><button onclick="deletePost(${idx})"><i class="fa-solid fa-trash"></i> Eliminar</button></div>`;
+        container.appendChild(div);
+    });
+}
+window.togglePostMenu = function(e, idx){ e.stopPropagation(); const m = document.getElementById(`postMenu_${idx}`); document.querySelectorAll('.post-menu-dropdown').forEach(x=>x.style.display='none'); m.style.display = m.style.display==='block' ? 'none' : 'block'; };
+window.deletePost = function(idx){ if(confirm("¿Eliminar este comentario?")){ globalCommunityPosts.splice(idx,1); saveUserData(); renderCommunity(); showToast("🗑 Comentario eliminado"); } };
+window.publishCommunityPost = function(){
+    const text = document.getElementById("newPostText").value.trim();
+    if(!text){ alert("💬 Escribe algo"); return; }
+    globalCommunityPosts.unshift({ id:Date.now(), author:currentUser?.name||(guestMode?"Invitado":"Anónimo"), avatar:currentUser?.avatar||DEFAULT_AVATAR, text, time:"Hace unos segundos" });
+    if(globalCommunityPosts.length>30) globalCommunityPosts.pop();
+    saveUserData();
+    document.getElementById("newPostText").value = "";
+    renderCommunity();
+    showToast("📢 Mensaje publicado");
+};
+
+// ==================== PERFIL ====================
+window.updateProfileName = function(){ let n=document.getElementById("profileDisplayName").value.trim(); if(!n){alert("📝 Nombre válido");return;} currentUser.name=n; saveUserData(); syncUI(); showToast("✅ Nombre actualizado"); };
+window.updateAvatar = function(){ let url=document.getElementById("avatarUrlInput").value.trim(); if(!url){alert("📷 URL válida");return;} currentUser.avatar=url; saveUserData(); updateAllAvatars(); showToast("✅ Foto actualizada"); document.getElementById("avatarUrlInput").value=""; };
+window.saveNotificationSettings = function(){ if(!currentUser)return; currentUser.notificationSettings={ habits:document.getElementById("notifyHabits")?.checked||false, streak:document.getElementById("notifyStreak")?.checked||false, community:document.getElementById("notifyCommunity")?.checked||false, promos:document.getElementById("notifyPromos")?.checked||false }; saveUserData(); showToast("🔔 Preferencias guardadas"); };
+window.updateProfileEmail = function(){ let e=document.getElementById("editEmail").value.trim(); if(!e){alert("📧 Correo válido");return;} if(!guestMode && currentUser && currentUser.email!=="guest@japi.app"){ localStorage.removeItem(`japi_user_${currentUser.email}`); currentUser.email=e; saveUserData(); alert("✉️ Correo actualizado. Vuelve a iniciar sesión."); logout(); }else alert("Modo invitado no permite cambiar correo."); };
+window.updateProfilePassword = function(){ let p=document.getElementById("editPassword").value.trim(); if(!p){alert("🔒 Nueva contraseña");return;} if(!guestMode && currentUser && currentUser.email!=="guest@japi.app"){ currentUser.password=p; saveUserData(); alert("🔐 Contraseña actualizada"); document.getElementById("editPassword").value=""; }else alert("Modo invitado no permite cambiar contraseña."); };
+window.confirmDeleteAccount = function(){ if(confirm("⚠️ ¿Eliminar cuenta permanentemente?")){ if(currentUser && !guestMode && currentUser.email!=="guest@japi.app") localStorage.removeItem(`japi_user_${currentUser.email}`); if(guestMode) localStorage.removeItem("japi_guest_data"); alert("🗑 Cuenta eliminada"); logout(); } };
+
+// ==================== CHATBOT ====================
+window.sendChatMessage = function(){
+    const input = document.getElementById("chatbotInput");
+    const msg = input.value.trim();
+    if(!msg) return;
+    addChatMessage(msg,"user");
+    input.value="";
+    setTimeout(()=>{ addChatMessage(getBotResponse(msg.toLowerCase()),"bot"); },500);
+};
+function addChatMessage(text,sender){
+    const container = document.getElementById("chatbotMessages");
+    const div = document.createElement("div"); div.className = `chat-message ${sender}`;
+    div.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+function getBotResponse(msg){
+    if(msg.includes("hábito")||msg.includes("agregar")) return "Para agregar un hábito, ve a la pantalla de inicio y presiona '+ Nuevo'. 💪";
+    if(msg.includes("racha")) return "La racha aumenta cada día que completas todas tus metas. 🔥";
+    if(msg.includes("perfil")||msg.includes("editar")) return "Puedes editar tu perfil en Configuración > Cuenta. ✨";
+    if(msg.includes("notificación")) return "En Configuración > Notificaciones puedes ajustar los recordatorios. 🔔";
+    if(msg.includes("comunidad")) return "En Comunidad puedes compartir tus logros con otros usuarios. 🌟";
+    if(msg.includes("hola")) return "¡Hola! 👋 Soy el asistente de JaPi. ¿En qué puedo ayudarte?";
+    if(msg.includes("gracias")) return "¡De nada! 😊 ¡Sigue construyendo hábitos positivos!";
+    return "📝 Puedes consultarme sobre: hábitos, racha, perfil, notificaciones o comunidad. ¿Necesitas ayuda con algo específico?";
+}
+window.askFAQ = function(q){ addChatMessage(q,"user"); setTimeout(()=>{ addChatMessage(getBotResponse(q.toLowerCase()),"bot"); },300); };
+
+// ==================== AUTENTICACIÓN ====================
+window.handleLogin = function(){
+    const email = document.getElementById("loginEmail").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    if(!email){ alert("📧 Ingresa tu correo"); return; }
+    const stored = localStorage.getItem(`japi_user_${email}`);
+    if(stored){
+        const user = JSON.parse(stored);
+        if(user.password === pass){
+            loadUserData(email);
+            guestMode=false;
+            syncUI();
+            hideSplash();
+            showBottomNav();
+            if(!currentUser.onboardingCompleted) showOnboarding();
+            else showWelcomeOverlay();
+            showScreen('home');
+            document.getElementById("loginEmail").value="";
+            document.getElementById("loginPass").value="";
+        }else alert("❌ Contraseña incorrecta");
+    }else alert("⚠️ Usuario no registrado");
+};
+window.handleRegister = function(){
+    const email = document.getElementById("regEmail").value.trim();
+    const name = document.getElementById("regName").value.trim();
+    const pass = document.getElementById("regPass").value;
+    const confirm = document.getElementById("regConfirm").value;
+    if(!email||!name||!pass){ alert("📝 Completa todos los campos"); return; }
+    if(pass!==confirm){ alert("🔑 Las contraseñas no coinciden"); return; }
+    if(localStorage.getItem(`japi_user_${email}`)){ alert("📧 El correo ya está registrado"); return; }
+    const newUser = { email, name, password:pass, streak:15, habits:JSON.parse(JSON.stringify(defaultHabits)), avatar:DEFAULT_AVATAR, notificationSettings:{ habits:true, streak:true, community:false, promos:false }, onboardingCompleted:false };
+    localStorage.setItem(`japi_user_${email}`, JSON.stringify(newUser));
+    loadUserData(email);
+    guestMode=false;
+    syncUI();
+    hideSplash();
+    showBottomNav();
+    showOnboarding();
+    showScreen('home');
+    document.getElementById("regEmail").value=""; document.getElementById("regName").value=""; document.getElementById("regPass").value=""; document.getElementById("regConfirm").value="";
+};
+window.guestLogin = function(){ loadGuest(); syncUI(); hideSplash(); showBottomNav(); showScreen('home'); showToast("👋 Continuando como invitado"); };
+window.logout = function(){
+    if(confirm("¿Cerrar sesión?")){
+        currentUser = null; guestMode = false;
+        hideBottomNav();
+        document.querySelectorAll('input').forEach(i=>{ if(i) i.value=''; });
+        showScreen('login');
+        const splash = document.getElementById("splashScreen");
+        if(splash) {
+            splash.style.display = "flex";
+            splash.style.opacity = "1";
+            setTimeout(()=>{ hideSplash(); }, 1000);
+        }
+    }
+};
+window.sendRecovery = function(){
+    const email = document.getElementById("recoveryEmail").value.trim();
+    if(!email){ alert("📧 Ingresa tu correo"); return; }
+    alert(`📨 Se ha enviado un enlace de restauración a ${email}`);
+    showScreen('login');
+};
+
+// ==================== NAVEGACIÓN ====================
+window.showScreen = function(screenId, navElement){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if(target) target.classList.add('active');
+    if(navElement && typeof navElement.classList !== 'undefined'){
+        document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+        navElement.classList.add('active');
+    }
+    if(screenId === 'profile'){
+        const sections = ["accountSection", "notificationsSection", "helpSection"];
+        sections.forEach(s => { const el = document.getElementById(s); if(el) el.style.display = "none"; });
+        const arrows = ["accountArrow", "notificationsArrow", "helpArrow"];
+        arrows.forEach(a => { const el = document.getElementById(a); if(el) el.style.transform = "rotate(0deg)"; });
+        if(currentUser) syncUI();
+    }
+    if(screenId === 'progress' && currentUser){
+        renderChartBars();
+        updateMotivationalMessage();
+    }
+};
+window.toggleCategory = function(id){
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(id.replace('Section','Arrow'));
+    if(content.style.display === "none" || content.style.display === ""){
+        content.style.display = "block";
+        if(arrow) arrow.style.transform = "rotate(180deg)";
+    }else{
+        content.style.display = "none";
+        if(arrow) arrow.style.transform = "rotate(0deg)";
+    }
+};
+
+// ==================== UTILIDADES ====================
+function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+function showToast(msg){
+    let toast = document.getElementById('dynamicToast');
+    if(!toast){
+        toast = document.createElement('div');
+        toast.id = 'dynamicToast';
+        toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1e293b;color:white;padding:10px 20px;border-radius:40px;font-size:0.8rem;z-index:9999;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;font-family:Poppins,sans-serif;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    setTimeout(()=>{ toast.style.opacity = '0'; }, 2000);
+}
+
+// ==================== INICIALIZACIÓN ====================
+function init(){
+    loadCommunityPosts();
+    const session = localStorage.getItem("japi_current_session");
+    if(session){
+        try{
+            const ses = JSON.parse(session);
+            if(ses.guest) loadGuest();
+            else if(ses.email) loadUserData(ses.email);
+            else loadGuest();
+        }catch(e){ loadGuest(); }
+    }else{ loadGuest(); }
+    syncUI();
+    showScreen('login');
+    hideBottomNav();
+    hideSplash();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
